@@ -69,7 +69,8 @@ class Pipeline:
             position = position_of(d["box"], img.width)
             out.append({"id": i, "position": position, "box": d["box"],
                         "detection_confidence": d["detection_confidence"], "garment": garment,
-                        "description": self.describer.person_sentence(garment, position)})
+                        "description": self.describer.person_sentence(
+                            garment, position, number=i if len(people) > 1 else None)})
 
         return {"summary": self.describer.summary(out), "people_count": len(out),
                 "image_size": [img.width, img.height], "people": out,

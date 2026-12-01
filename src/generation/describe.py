@@ -89,27 +89,49 @@ class Describer:
         return {"level": level, "label": label, "phrase": phrase,
                 "confidence": round(confidence, 3), "top3": top3}
 
-    def person_sentence(self, garment, position=None):
-        """I turn one person's garment result into a sentence, e.g. "On the left, a person wearing a coat."."""
-        who = f"{position[0].upper()}{position[1:]}, a person" if position else "A person"
+    def person_sentence(self, garment, position=None, number=None):
+        """I turn one person's garment result into a sentence. The number matches the numbered box
+        drawn on the photo, so "Person 2" in the text is "2" on the picture.
+        e.g. "Person 2, on the left, is wearing a coat." or, alone, "The person is wearing a coat"."""
+        if number is None:
+            who = "The person"
+        else:
+            who = f"Person {number}, {position}," if position else f"Person {number}"
         if garment["level"] == "unknown":
-            return f"{who}, but I can't tell what they are wearing."
+            # "Person 2, on the left," becomes "person 2, on the left," in the middle of my sentence
+            return f"I can't tell what {who[0].lower()}{who[1:]} is wearing."
         if garment["level"] == "either":
-            return f"{who} wearing {garment['phrase']}, I'm not sure which."
-        return f"{who} wearing {garment['phrase']}."
+            return f"{who} is wearing {garment['phrase']}, I'm not sure which."
+        return f"{who} is wearing {garment['phrase']}."
 
     def summary(self, people):
         """I join everyone's sentences into the one paragraph a screen reader reads first.
-        people must already be sorted left to right."""
+        people must already be sorted left to right and numbered from 1 (their "id").
+        1. With nobody, I say so
+        2. With one person, I skip numbers and positions, which would only be noise
+        3. With several, I describe everyone I can, then name the rest in one sentence,
+           so a list of "I can't tell" sentences doesn't bury the useful ones"""
         n = len(people)
         if n == 0:
             return "I don't see anyone in this picture."
-        count = NUMBER_WORDS.get(n, str(n))
-        intro = "I can see one person." if n == 1 else f"I can see {count} people."
         if n == 1:
-            # with one person, the position is just noise, so I leave it out
-            return f"{intro} {self.person_sentence(people[0]['garment'])}"
-        return " ".join([intro] + [p["description"] for p in people])
+            return f"I can see one person. {self.person_sentence(people[0]['garment'])}"
+
+        count = NUMBER_WORDS.get(n, str(n))
+        known = [p for p in people if p["garment"]["level"] != "unknown"]
+        unknown = [p for p in people if p["garment"]["level"] == "unknown"]
+        if not known:
+            return f"I can see {count} people, but I can't tell what any of them are wearing."
+
+        parts = [f"I can see {count} people, numbered from left to right."]
+        parts += [p["description"] for p in known]
+        if len(unknown) == 1:
+            p = unknown[0]
+            parts.append(f"I can't tell what person {p['id']}, {p['position']}, is wearing.")
+        elif unknown:
+            ids = [str(p["id"]) for p in unknown]
+            parts.append(f"I can't tell what people {', '.join(ids[:-1])} and {ids[-1]} are wearing.")
+        return " ".join(parts)
 
 
 def position_of(box, image_width):

@@ -79,8 +79,35 @@ summary { cursor: pointer; font-weight: 600; min-height: 2rem; }
 details li { margin: 0.75rem 0; }
 details li span { display: block; color: var(--muted); font-size: 0.95rem; }
 
-figure { margin: 2rem 0 0; }
-figure img { width: 100%; height: auto; border-radius: 0.6rem; }
+figure { margin: 1.25rem 0; }
+figure img { display: block; width: 100%; height: auto; border-radius: 0.6rem; }
+
+/* the box layer covers the photo exactly, so percentage positions match the image */
+.photo { position: relative; }
+#boxes { position: absolute; inset: 0; pointer-events: none; }
+
+/* yellow with a dark outline stays visible on both light and dark photos */
+.box {
+  position: absolute;
+  border: 3px solid #ffd400;
+  box-shadow: 0 0 0 2px #000, inset 0 0 0 1px #000;
+  border-radius: 4px;
+}
+.box.unsure { border-style: dashed; }          /* people I couldn't describe */
+.box.active { border-color: #00e5ff; border-width: 5px; z-index: 1; }
+.box span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 1.8rem;
+  padding: 0.1rem 0.4rem;
+  background: #000;
+  color: #ffd400;
+  font-weight: 700;
+  text-align: center;
+}
+.box.active span { color: #00e5ff; }
+details li { cursor: pointer; }
 figcaption { color: var(--muted); font-size: 0.95rem; margin-top: 0.4rem; }
 
 /* hidden from sight but still reachable by screen readers and the keyboard */

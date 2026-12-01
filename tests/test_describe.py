@@ -38,7 +38,8 @@ def test_unsure_across_groups_names_both():
 def test_no_confidence_says_unknown():
     g = D.garment([0.1] * 10)
     assert g["level"] == "unknown" and g["phrase"] is None
-    assert D.person_sentence(g) == "A person, but I can't tell what they are wearing."
+    assert D.person_sentence(g) == "I can't tell what the person is wearing."
+    assert D.person_sentence(g, "on the left", 2) == "I can't tell what person 2, on the left, is wearing."
 
 
 def test_dress_group_has_one_class_so_it_skips_the_group_step():
@@ -53,17 +54,33 @@ def test_positions():
     assert position_of([800, 0, 900, 10], 900) == "on the right"
 
 
+def person(i, position, **p):
+    """I build one numbered person the way my pipeline does."""
+    g = D.garment(probs(**p) if p else [0.1] * 10)
+    return {"id": i, "position": position, "garment": g, "description": D.person_sentence(g, position, i)}
+
+
 def test_summaries():
     assert D.summary([]) == "I don't see anyone in this picture."
     one = [{"garment": D.garment(probs(hoodie=0.9)), "description": "unused"}]
-    assert D.summary(one) == "I can see one person. A person wearing a hoodie."
-    left = D.garment(probs(coat=0.9))
-    right = D.garment(probs(t_shirt=0.9))
-    two = [{"garment": left, "description": D.person_sentence(left, "on the left")},
-           {"garment": right, "description": D.person_sentence(right, "on the right")}]
-    assert D.summary(two) == ("I can see two people. On the left, a person wearing a coat. "
-                              "On the right, a person wearing a T-shirt.")
+    assert D.summary(one) == "I can see one person. The person is wearing a hoodie."
+    two = [person(1, "on the left", coat=0.9), person(2, "on the right", t_shirt=0.9)]
+    assert D.summary(two) == ("I can see two people, numbered from left to right. "
+                              "Person 1, on the left, is wearing a coat. "
+                              "Person 2, on the right, is wearing a T-shirt.")
 
+
+def test_unknown_people_are_grouped_at_the_end():
+    five = [person(1, "in the middle"), person(2, "in the middle"), person(3, "on the right", blazer=0.8),
+            person(4, "on the right"), person(5, "on the right", tank_top=0.40, cardigan=0.35)]
+    assert D.summary(five) == ("I can see five people, numbered from left to right. "
+                               "Person 3, on the right, is wearing a blazer. "
+                               "Person 5, on the right, is wearing a tank top or a cardigan, I'm not sure which. "
+                               "I can't tell what people 1, 2 and 4 are wearing.")
+    lone = [person(1, "on the left", coat=0.9), person(2, "on the right")]
+    assert D.summary(lone).endswith("I can't tell what person 2, on the right, is wearing.")
+    none = [person(1, "on the left"), person(2, "on the right")]
+    assert D.summary(none) == "I can see two people, but I can't tell what any of them are wearing."
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

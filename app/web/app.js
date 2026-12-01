@@ -47,12 +47,45 @@ const LEVEL_WORDS = {
   unknown: "not confident enough to say",
 };
 
+// I draw one numbered box per person over the preview.
+// The server's boxes are in pixels of its (upright, shrunk) copy of the photo, which has the same shape
+// as the preview, so I place each box in percentages of image_size and it lines up at any screen size.
+function drawBoxes(people, [width, height]) {
+  const layer = $("boxes");
+  layer.replaceChildren();
+  for (const p of people) {
+    const [x1, y1, x2, y2] = p.box;
+    const box = document.createElement("div");
+    box.className = `box ${p.garment.level === "unknown" ? "unsure" : ""}`;
+    box.id = `box-${p.id}`;
+    Object.assign(box.style, {
+      left: `${(100 * x1) / width}%`,
+      top: `${(100 * y1) / height}%`,
+      width: `${(100 * (x2 - x1)) / width}%`,
+      height: `${(100 * (y2 - y1)) / height}%`,
+    });
+    const label = document.createElement("span");
+    label.textContent = p.id;
+    box.append(label);
+    layer.append(box);
+  }
+}
+
+// pointing at a person in the list highlights their box, so it's easy to find in a crowded photo
+function highlight(id, on) {
+  const box = $(`box-${id}`);
+  if (box) box.classList.toggle("active", on);
+}
+
 function showPeople(people) {
   const list = $("people");
   list.replaceChildren();
   for (const p of people) {
     const li = document.createElement("li");
     li.textContent = p.description;
+    li.addEventListener("mouseenter", () => highlight(p.id, true));
+    li.addEventListener("mouseleave", () => highlight(p.id, false));
+    li.addEventListener("click", () => highlight(p.id, !$(`box-${p.id}`)?.classList.contains("active")));
     const extra = document.createElement("span");
     const guesses = p.garment.top3
       .map((g) => `${g.class.replaceAll("_", " ")} ${Math.round(g.probability * 100)}%`)
@@ -73,6 +106,7 @@ async function describe(file) {
   $("preview-wrap").hidden = false;
   $("details").hidden = true;
   $("result-actions").hidden = true;
+  $("boxes").replaceChildren(); // the last photo's boxes don't belong on this one
   setStatus("Describing the photo, please wait…");
 
   // 2. upload
@@ -88,6 +122,7 @@ async function describe(file) {
     setStatus(lastSummary);
     speak(lastSummary);
     showPeople(body.people);
+    drawBoxes(body.people, body.image_size);
     $("result-actions").hidden = false;
   } catch (err) {
     const msg = err instanceof TypeError

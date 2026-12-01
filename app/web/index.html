@@ -34,16 +34,20 @@
         <button type="button" class="button" id="repeat">Read again</button>
         <button type="button" class="button" id="stop">Stop reading</button>
       </div>
+      <!-- the photo sits next to the text so a sighted helper can match "Person 2" to box 2.
+           The boxes are hidden from screen readers because the text already says the same thing. -->
+      <figure id="preview-wrap" hidden>
+        <div class="photo">
+          <img id="preview" alt="The photo you chose, with a numbered box around each person.">
+          <div id="boxes" aria-hidden="true"></div>
+        </div>
+        <figcaption>Your photo. Numbers go from left to right. It isn't saved anywhere.</figcaption>
+      </figure>
       <details id="details" hidden>
         <summary>Details for each person</summary>
         <ol id="people"></ol>
       </details>
     </section>
-
-    <figure id="preview-wrap" hidden>
-      <img id="preview" alt="The photo you chose.">
-      <figcaption>Your photo. It isn't saved anywhere.</figcaption>
-    </figure>
   </main>
   <script src="/static/app.js"></script>
 </body>
