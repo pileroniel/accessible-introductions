@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessible Introductions</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <h1>Accessible Introductions</h1>
+    <p class="intro">Take or choose a photo of the people in front of you. I'll describe what they're wearing.</p>
+
+    <!-- The real file inputs are hidden; the big labels are the buttons people press.
+         capture="environment" opens the back camera on phones. -->
+    <div class="actions">
+      <input id="camera" type="file" accept="image/*" capture="environment" class="visually-hidden">
+      <label class="button primary" for="camera">Take a photo</label>
+      <input id="gallery" type="file" accept="image/*" class="visually-hidden">
+      <label class="button" for="gallery">Choose a photo</label>
+    </div>
+
+    <label class="toggle">
+      <input id="speak" type="checkbox" checked>
+      Read the description aloud
+    </label>
+    <p class="hint">Turn this off if you use a screen reader, so the description isn't read twice.</p>
+
+    <!-- role="status" makes screen readers announce whatever I put here, without moving focus -->
+    <section aria-labelledby="result-heading">
+      <h2 id="result-heading">Description</h2>
+      <p id="status" role="status" aria-live="polite" class="status">No photo yet.</p>
+      <div class="actions" id="result-actions" hidden>
+        <button type="button" class="button" id="repeat">Read again</button>
+        <button type="button" class="button" id="stop">Stop reading</button>
+      </div>
+      <details id="details" hidden>
+        <summary>Details for each person</summary>
+        <ol id="people"></ol>
+      </details>
+    </section>
+
+    <figure id="preview-wrap" hidden>
+      <img id="preview" alt="The photo you chose.">
+      <figcaption>Your photo. It isn't saved anywhere.</figcaption>
+    </figure>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

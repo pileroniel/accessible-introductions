@@ -1,0 +1,94 @@
+/* My page styles: large text and touch targets, high contrast, light and dark themes. */
+
+:root {
+  --bg: #fcfcfb;
+  --text: #1f1f1e;
+  --muted: #4a4a47;
+  --accent: #184f95;
+  --accent-text: #ffffff;
+  --border: #8a8a85;
+  --error: #a31f1f;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615;
+    --text: #f2f2ef;
+    --muted: #c4c4bf;
+    --accent: #9ec5f4;
+    --accent-text: #0d1b2e;
+    --border: #77776f;
+    --error: #ff9b9b;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.15rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main { max-width: 38rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+h1 { font-size: 1.8rem; margin: 0 0 0.5rem; }
+h2 { font-size: 1.3rem; margin: 2rem 0 0.5rem; }
+.intro, .hint { color: var(--muted); }
+.hint { font-size: 0.95rem; margin-top: 0.25rem; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.25rem 0; }
+
+/* every button is at least 48 px tall, the usual minimum touch target */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.75rem 1.25rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 1 1 12rem;
+}
+.button.primary { background: var(--accent); color: var(--accent-text); }
+
+/* a thick outline so keyboard and switch users always see where they are */
+.button:focus-visible,
+input:focus-visible + .button,
+.toggle input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.toggle { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
+.toggle input { width: 1.5rem; height: 1.5rem; }
+
+.status { font-size: 1.35rem; font-weight: 600; min-height: 2em; }
+.status.error { color: var(--error); }
+
+details { border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.75rem 1rem; }
+summary { cursor: pointer; font-weight: 600; min-height: 2rem; }
+details li { margin: 0.75rem 0; }
+details li span { display: block; color: var(--muted); font-size: 0.95rem; }
+
+figure { margin: 2rem 0 0; }
+figure img { width: 100%; height: auto; border-radius: 0.6rem; }
+figcaption { color: var(--muted); font-size: 0.95rem; margin-top: 0.4rem; }
+
+/* hidden from sight but still reachable by screen readers and the keyboard */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
